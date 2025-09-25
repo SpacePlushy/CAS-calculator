@@ -1,0 +1,29 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.swp
+
+# Virtual environments
+.venv/
+.env/
+
+# Pytest cache
+.pytest_cache/
+
+# Node / Next.js artifacts
+web/node_modules/
+web/.next/
+web/out/
+web/.turbo/
+web/.playwright/
+web/test-results/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store

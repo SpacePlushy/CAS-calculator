@@ -1,0 +1,12 @@
+Metadata-Version: 2.4
+Name: cas-calculator
+Version: 0.1.0
+Summary: Polynomial equation solver with CAS-style steps
+Author: Spaceplushy
+Project-URL: Homepage, https://example.com/cas-calculator
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+
+# CAS Calculator
+
+This project implements a lightweight computer algebra system for solving single-variable polynomial equations, providing rational, symbolic, and approximate roots along with step-by-step explanations.
