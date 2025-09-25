@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   Box,
   Button,
   Flex,
   Grid,
   GridItem,
+  HStack,
   Input,
   Stack,
   Text,
@@ -159,6 +160,87 @@ function getKeyColors(key: KeyAction, mode: "light" | "dark") {
   return FUNCTION_KEY_COLORS[mode];
 }
 
+const GRAPH_WIDTH = 240;
+const GRAPH_HEIGHT = 140;
+const GRAPH_X_MIN = -10;
+const GRAPH_X_MAX = 10;
+const GRAPH_Y_MIN = -10;
+const GRAPH_Y_MAX = 10;
+
+function parseCoefficientToNumber(value: string): number {
+  if (value.includes("/")) {
+    const [numerator, denominator] = value.split("/");
+    const num = Number(numerator);
+    const den = Number(denominator);
+    if (!Number.isNaN(num) && !Number.isNaN(den) && den !== 0) {
+      return num / den;
+    }
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function evaluatePolynomial(coeffs: number[], x: number): number {
+  return coeffs.reduce((acc, coeff, index) => acc + coeff * Math.pow(x, index), 0);
+}
+
+function GraphDisplay({ coeffs, color }: { coeffs: string[]; color: string }) {
+  const numericCoeffs = useMemo(() => coeffs.map(parseCoefficientToNumber), [coeffs]);
+
+  const points = useMemo(() => {
+    const samples = 200;
+    const step = (GRAPH_X_MAX - GRAPH_X_MIN) / (samples - 1);
+    return Array.from({ length: samples }, (_, idx) => {
+      const x = GRAPH_X_MIN + idx * step;
+      const y = evaluatePolynomial(numericCoeffs, x);
+      const clampedY = Math.max(GRAPH_Y_MIN, Math.min(GRAPH_Y_MAX, y));
+      const svgX = ((x - GRAPH_X_MIN) / (GRAPH_X_MAX - GRAPH_X_MIN)) * GRAPH_WIDTH;
+      const svgY = GRAPH_HEIGHT - ((clampedY - GRAPH_Y_MIN) / (GRAPH_Y_MAX - GRAPH_Y_MIN)) * GRAPH_HEIGHT;
+      return `${svgX.toFixed(2)},${svgY.toFixed(2)}`;
+    }).join(" ");
+  }, [numericCoeffs]);
+
+  return (
+    <svg
+      width="100%"
+      viewBox={`0 0 ${GRAPH_WIDTH} ${GRAPH_HEIGHT}`}
+      role="img"
+      aria-label="Polynomial graph preview"
+    >
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(16, 36, 15, 0.25)" strokeWidth="0.5" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid)" opacity={0.35} />
+      <line
+        x1={((0 - GRAPH_X_MIN) / (GRAPH_X_MAX - GRAPH_X_MIN)) * GRAPH_WIDTH}
+        y1={0}
+        x2={((0 - GRAPH_X_MIN) / (GRAPH_X_MAX - GRAPH_X_MIN)) * GRAPH_WIDTH}
+        y2={GRAPH_HEIGHT}
+        stroke="rgba(16, 36, 15, 0.45)"
+        strokeWidth="1"
+      />
+      <line
+        x1={0}
+        y1={((0 - GRAPH_Y_MIN) / (GRAPH_Y_MAX - GRAPH_Y_MIN)) * GRAPH_HEIGHT}
+        x2={GRAPH_WIDTH}
+        y2={((0 - GRAPH_Y_MIN) / (GRAPH_Y_MAX - GRAPH_Y_MIN)) * GRAPH_HEIGHT}
+        stroke="rgba(16, 36, 15, 0.45)"
+        strokeWidth="1"
+      />
+      <polyline
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        points={points}
+      />
+    </svg>
+  );
+}
+
 export default function HomePage() {
   const { mode } = useThemeMode();
   const [expression, setExpression] = useState("");
@@ -167,6 +249,13 @@ export default function HomePage() {
   const [isPending, startTransition] = useTransition();
 
   const isLoading = isPending;
+  const audioContextRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    return () => {
+      void audioContextRef.current?.close();
+    };
+  }, []);
 
   const solveAndUpdate = useCallback(
     async (input: string) => {
@@ -189,6 +278,36 @@ export default function HomePage() {
     [],
   );
 
+  const playKeySound = useCallback(
+    (type: KeyAction["type"]) => {
+      if (typeof window === "undefined") {
+        return;
+      }
+      const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextClass) {
+        return;
+      }
+      let ctx = audioContextRef.current;
+      if (!ctx || ctx.state === "closed") {
+        ctx = new AudioContextClass();
+        audioContextRef.current = ctx;
+      }
+      const now = ctx.currentTime;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const frequency = type === "solve" ? 660 : type === "delete" ? 320 : 440;
+      oscillator.type = "square";
+      oscillator.frequency.setValueAtTime(frequency, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      oscillator.connect(gain).connect(ctx.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.15);
+    },
+    [],
+  );
+
   const handleSubmit = useCallback(() => {
     const trimmed = expression.trim();
     if (!trimmed) {
@@ -203,6 +322,9 @@ export default function HomePage() {
 
   const handleKey = useCallback(
     (key: KeyAction) => {
+      if (key.type !== "noop") {
+        playKeySound(key.type);
+      }
       switch (key.type) {
         case "input":
           setExpression((prev) => prev + (key.value ?? key.label));
@@ -226,7 +348,7 @@ export default function HomePage() {
           break;
       }
     },
-    [handleSubmit],
+    [handleSubmit, playKeySound],
   );
 
   const rootViews = useMemo(() => {
@@ -238,6 +360,14 @@ export default function HomePage() {
 
   const screenPalette = SCREEN_COLORS[mode];
   const shellPalette = SHELL_COLORS[mode];
+  const memoryIndicators = useMemo(
+    () => [
+      { label: "RAD", active: true },
+      { label: "STAT", active: Boolean(result) },
+      { label: "MEM", active: expression.length >= 8 },
+    ],
+    [expression.length, result],
+  );
 
   return (
     <Flex justify="center" py={{ base: 8, md: 12 }}>
@@ -281,6 +411,16 @@ export default function HomePage() {
               `}
               backgroundSize="18px 18px"
             />
+            <Flex justify="space-between" align="center" mb={2} fontFamily="'Roboto Mono', monospace" fontSize="xs" color={`${screenPalette.text}CC`}>
+              <Text>Y=</Text>
+              <HStack spacing={4}>
+                {memoryIndicators.map((indicator) => (
+                  <Text key={indicator.label} opacity={indicator.active ? 1 : 0.3}>
+                    {indicator.label}
+                  </Text>
+                ))}
+              </HStack>
+            </Flex>
             <Box as="label" htmlFor="expression-input" sx={srOnlyStyles}>
               Enter a transmission
             </Box>
@@ -340,6 +480,11 @@ export default function HomePage() {
                 Ready. Type an equation and press Solve.
               </Text>
             )}
+            {result ? (
+              <Box mt={4} borderRadius="lg" overflow="hidden" borderWidth="1px" borderColor={`${screenPalette.border}80`}>
+                <GraphDisplay coeffs={result.coeffs} color={screenPalette.text} />
+              </Box>
+            ) : null}
           </Box>
 
           <Grid templateColumns="repeat(5, 1fr)" gap={3} bg={shellPalette.keypadBase} p={4} borderRadius="24px" boxShadow="inset 0 6px 12px rgba(0,0,0,0.25)">
