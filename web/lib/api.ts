@@ -30,10 +30,15 @@ export async function solveExpression(expression: string): Promise<SolveResponse
   const data = (await response.json()) as SolveResponse;
 
   if (!response.ok) {
+    const failureData = data as SolveFailure;
     return {
-      ok: false,
-      ...data,
-      error: data.error ?? `Server returned status ${response.status}`,
+      ok: false as const,
+      error: failureData.error ?? `Server returned status ${response.status}`,
+      degree: failureData.degree,
+      coeffs: failureData.coeffs,
+      roots: failureData.roots,
+      steps: failureData.steps,
+      warnings: failureData.warnings,
     } satisfies SolveFailure;
   }
 

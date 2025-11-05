@@ -19,10 +19,15 @@ const EXAMPLES = [
   "0.5x - 1 = 0",
 ];
 
-const crawlIn = keyframes`
-  0% { opacity: 0; transform: translateY(24px) scale(0.98); }
-  60% { opacity: 0.92; transform: translateY(-4px) scale(1.02); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+const fadeInUp = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 `;
 
 export default function HomePage() {
@@ -73,56 +78,66 @@ export default function HomePage() {
 
   const headline = useMemo(
     () => ({
-      title: "Holotable Equation Solver",
+      title: "Equation Solver",
       subtitle:
-        "Channel your inner Jedi mathematician. Parse, solve, and analyze expressions for x with cinematic polish.",
+        "Solve linear and quadratic equations with precision. Get exact solutions and step-by-step explanations.",
     }),
     [],
   );
 
   const { mode } = useThemeMode();
-  const subtitleColor = mode === "light" ? "rgba(27, 35, 49, 0.8)" : "rgba(226, 232, 240, 0.85)";
-  const suiteLabelColor = mode === "light" ? "#1b2331" : "accent";
-  const containerBg = mode === "light" ? "rgba(255, 255, 255, 0.92)" : "rgba(10, 16, 24, 0.72)";
-  const containerBorder = mode === "light" ? "rgba(120, 140, 180, 0.25)" : "rgba(81, 226, 245, 0.35)";
+  const containerBg = mode === "light"
+    ? "rgba(255, 255, 255, 0.72)"
+    : "rgba(28, 28, 30, 0.85)";
 
   return (
-    <Box as="main" display="flex" justifyContent="center">
+    <Box
+      as="main"
+      display="flex"
+      justifyContent="center"
+      alignItems="center"
+      minHeight="100vh"
+      px={{ base: 4, md: 6 }}
+      py={{ base: 8, md: 12 }}
+    >
       <Box
         w="full"
-        maxW="4xl"
+        maxW="900px"
         bg={containerBg}
-        borderWidth="1px"
-        borderColor={containerBorder}
-        borderRadius="holotable"
-        boxShadow="holotable"
-        px={{ base: 6, md: 10 }}
-        py={{ base: 10, md: 12 }}
+        borderRadius="appleLarge"
+        boxShadow="appleLarge"
+        px={{ base: 6, md: 12 }}
+        py={{ base: 8, md: 14 }}
+        backdropFilter="blur(20px)"
+        style={{ WebkitBackdropFilter: "blur(20px)" }}
       >
-        <VStack align="stretch" spacing={10}>
+        <VStack align="stretch" gap={{ base: 8, md: 10 }}>
           <Flex justify="flex-end">
             <ColorModeToggle />
           </Flex>
-          <Stack spacing={4} textAlign={{ base: "center", md: "left" }}>
-            <Text
-              fontSize="xs"
-              textTransform="uppercase"
-              letterSpacing="0.4em"
-              color={suiteLabelColor}
-              opacity={0.75}
-            >
-              Galactic Computational Suite
-            </Text>
+
+          <Stack
+            gap={3}
+            textAlign="center"
+            animation={`${fadeInUp} 0.6s ease-out`}
+          >
             <Heading
               as="h1"
-              size="2xl"
-              color="accentSecondary"
-              textShadow="0 0 24px rgba(255, 232, 31, 0.35)"
-              animation={`${crawlIn} 1.6s ease-out`}
+              fontSize={{ base: "4xl", md: "5xl", lg: "6xl" }}
+              fontWeight="700"
+              color="heading"
+              lineHeight="1.1"
+              letterSpacing="-0.02em"
             >
               {headline.title}
             </Heading>
-            <Text fontSize={{ base: "sm", md: "md" }} maxW="2xl" mx={"auto"} color={subtitleColor}>
+            <Text
+              fontSize={{ base: "lg", md: "xl" }}
+              maxW="2xl"
+              mx="auto"
+              color="bodySecondary"
+              fontWeight="500"
+            >
               {headline.subtitle}
             </Text>
           </Stack>

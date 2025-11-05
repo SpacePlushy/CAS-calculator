@@ -28,16 +28,19 @@ export function EquationInput({
   const inputId = useId();
   const isInvalid = Boolean(errorMessage);
   const { mode } = useThemeMode();
-  const fieldBg = mode === "light" ? "rgba(255, 255, 255, 0.92)" : "rgba(15, 23, 42, 0.7)";
-  const fieldBorder = mode === "light" ? "rgba(100, 110, 140, 0.35)" : "surfaceBorder";
-  const fieldPlaceholder = mode === "light" ? "rgba(27, 35, 49, 0.55)" : "rgba(226, 232, 240, 0.7)";
-  const helperColor = mode === "light" ? "rgba(27, 35, 49, 0.7)" : "rgba(226, 232, 240, 0.7)";
-  const exampleBg = mode === "light" ? "rgba(240, 246, 255, 0.9)" : "rgba(15, 23, 42, 0.6)";
-  const exampleBorder = mode === "light" ? "rgba(120, 140, 180, 0.25)" : "rgba(81, 226, 245, 0.35)";
-  const exampleHover = "accent";
-  const errorBg = mode === "light" ? "rgba(248, 113, 113, 0.18)" : "rgba(248, 113, 113, 0.12)";
-  const labelColor = mode === "light" ? "#1b2331" : "body";
-  const textColor = mode === "light" ? "#1b2331" : "#f8fbff";
+
+  const fieldBg = mode === "light"
+    ? "rgba(255, 255, 255, 0.8)"
+    : "rgba(44, 44, 46, 0.8)";
+  const fieldBorder = mode === "light"
+    ? "rgba(0, 0, 0, 0.08)"
+    : "rgba(255, 255, 255, 0.12)";
+  const exampleBg = mode === "light"
+    ? "rgba(242, 242, 247, 0.8)"
+    : "rgba(44, 44, 46, 0.8)";
+  const errorBg = mode === "light"
+    ? "rgba(255, 59, 48, 0.08)"
+    : "rgba(255, 69, 58, 0.12)";
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -45,20 +48,14 @@ export function EquationInput({
   };
 
   return (
-    <Box as="form" onSubmit={handleSubmit} noValidate>
-      <Stack spacing={6} color={textColor}>
-        <Stack spacing={2}>
-          <Text
-            as="label"
-            htmlFor={inputId}
-            textTransform="uppercase"
-            letterSpacing="0.3em"
-            fontSize="xs"
-            color={labelColor}
-            opacity={0.8}
-          >
-            Enter a transmission
-          </Text>
+    <form onSubmit={handleSubmit} noValidate>
+      <Stack gap={6}>
+        <Stack gap={3}>
+          <label htmlFor={inputId} style={{ fontSize: "0.875rem", fontWeight: "600" }}>
+            <Text fontSize="sm" fontWeight="600" color="body">
+              Enter Equation
+            </Text>
+          </label>
           <Flex direction={{ base: "column", md: "row" }} gap={3} align="stretch">
             <Input
               id={inputId}
@@ -72,48 +69,51 @@ export function EquationInput({
               bg={fieldBg}
               borderWidth="1px"
               borderColor={fieldBorder}
-              borderRadius="xl"
+              borderRadius="apple"
               px={4}
-              py={3.5}
-              fontSize="md"
-              color={textColor}
-              _placeholder={{ color: fieldPlaceholder }}
-              _focus={{ borderColor: "accent", boxShadow: "0 0 12px rgba(81, 226, 245, 0.45)" }}
+              py={3}
+              fontSize="lg"
+              fontWeight="500"
+              color="body"
+              _placeholder={{ color: "bodySecondary" }}
+              _focus={{
+                borderColor: "accent",
+                boxShadow: "0 0 0 4px rgba(0, 122, 255, 0.1)",
+                outline: "none"
+              }}
               _hover={{ borderColor: "accent" }}
+              transition="all 0.2s ease"
             />
             <Button
               type="submit"
-              height="12"
+              height="auto"
               px={8}
-              fontSize="sm"
-              fontWeight="extrabold"
-              letterSpacing="0.2em"
-              textTransform="uppercase"
-              borderRadius="pill"
-              bg="#ffe81f"
-              color="#05070a"
-              borderWidth="2px"
-              borderColor="#ffe81f"
-              boxShadow="0 0 45px rgba(255, 232, 31, 0.85), 0 0 24px rgba(81, 226, 245, 0.4)"
-              textShadow="0 0 6px rgba(255, 255, 255, 0.6)"
-              sx={{
-                backgroundImage:
-                  "radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.55), transparent 55%), radial-gradient(circle at 80% 20%, rgba(255, 248, 179, 0.5), transparent 55%)",
-              }}
+              py={3}
+              fontSize="md"
+              fontWeight="600"
+              borderRadius="apple"
+              bg="accent"
+              color="white"
               _hover={{
-                transform: "translateY(-2px)",
-                bg: "#fff176",
-                boxShadow: "0 0 60px rgba(255, 247, 179, 0.95), 0 0 28px rgba(81, 226, 245, 0.5)",
+                bg: "accentHover",
+                transform: "translateY(-1px)",
+                boxShadow: "appleHover"
               }}
-              _active={{ transform: "translateY(0) scale(0.96)" }}
-              _disabled={{ opacity: 0.55, cursor: "not-allowed", boxShadow: "none", filter: "grayscale(0.2)" }}
-              isLoading={isLoading}
+              _active={{
+                transform: "translateY(0) scale(0.98)"
+              }}
+              _disabled={{
+                opacity: 0.5,
+                cursor: "not-allowed"
+              }}
+              loading={isLoading}
+              transition="all 0.2s ease"
             >
-              {isLoading ? "Calculating" : "Solve"}
+              {isLoading ? "Solving..." : "Solve"}
             </Button>
           </Flex>
-          <Text fontSize="xs" color={helperColor}>
-            Supports linear and quadratic expressions in x. Constants and fractions stay exact.
+          <Text fontSize="sm" color="bodySecondary" fontWeight="500">
+            Supports linear and quadratic expressions in x with exact solutions.
           </Text>
         </Stack>
 
@@ -121,42 +121,52 @@ export function EquationInput({
           <Box
             id={`${inputId}-error`}
             role="alert"
-            borderWidth="1px"
-            borderColor="alert"
             bg={errorBg}
             color="alert"
-            px={3}
-            py={2}
-            borderRadius="md"
+            px={4}
+            py={3}
+            borderRadius="apple"
             fontSize="sm"
+            fontWeight="500"
           >
             {errorMessage}
           </Box>
         ) : null}
 
-        <Wrap spacing={2} align="center">
-          <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.3em" opacity={0.6}>
+        <Stack gap={3}>
+          <Text fontSize="sm" fontWeight="600" color="body">
             Examples
           </Text>
-          {examples.map((example) => (
-            <WrapItem key={example}>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                borderRadius="pill"
-                borderColor={exampleBorder}
-                bg={exampleBg}
-                color={textColor}
-                _hover={{ borderColor: exampleHover, color: exampleHover }}
-                onClick={() => onExampleSelect(example)}
-              >
-                {example}
-              </Button>
-            </WrapItem>
-          ))}
-        </Wrap>
+          <Wrap gap={2}>
+            {examples.map((example) => (
+              <WrapItem key={example}>
+                <Button
+                  type="button"
+                  size="sm"
+                  borderRadius="pill"
+                  bg={exampleBg}
+                  color="body"
+                  fontWeight="500"
+                  px={4}
+                  py={2}
+                  _hover={{
+                    bg: "accent",
+                    color: "white",
+                    transform: "translateY(-1px)"
+                  }}
+                  _active={{
+                    transform: "translateY(0) scale(0.97)"
+                  }}
+                  onClick={() => onExampleSelect(example)}
+                  transition="all 0.2s ease"
+                >
+                  {example}
+                </Button>
+              </WrapItem>
+            ))}
+          </Wrap>
+        </Stack>
       </Stack>
-    </Box>
+    </form>
   );
 }

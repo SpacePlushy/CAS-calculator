@@ -1,37 +1,39 @@
 "use client";
 
-import { Button, HStack, Text } from "@chakra-ui/react";
+import { Button, Text } from "@chakra-ui/react";
 
 import { useThemeMode } from "@/theme/theme-mode";
 
 export function ColorModeToggle() {
   const { mode, toggle } = useThemeMode();
-  const label = mode === "light" ? "Switch to Dark" : "Switch to Light";
-  const bg = mode === "light" ? "rgba(11, 44, 92, 0.08)" : "rgba(10, 16, 24, 0.6)";
-  const border = mode === "light" ? "rgba(82, 94, 120, 0.4)" : "rgba(81, 226, 245, 0.25)";
-  const textColor = mode === "light" ? "#1b2331" : "#f8fbff";
-  const glow = mode === "light" ? "0 0 12px rgba(81, 226, 245, 0.25)" : "0 0 18px rgba(81, 226, 245, 0.45)";
+  const label = mode === "light" ? "Dark" : "Light";
+  const bg = mode === "light"
+    ? "rgba(242, 242, 247, 0.8)"
+    : "rgba(44, 44, 46, 0.8)";
+  const textColor = mode === "light" ? "#1d1d1f" : "#ffffff";
 
   return (
     <Button
       size="sm"
       variant="ghost"
-      borderWidth="1px"
-      borderColor={border}
       borderRadius="pill"
       bg={bg}
       color={textColor}
-      boxShadow={glow}
-      letterSpacing="0.2em"
-      textTransform="uppercase"
-      fontSize="xs"
+      fontSize="sm"
+      fontWeight="600"
       px={4}
       onClick={toggle}
-      _hover={{ filter: "brightness(1.1)", borderColor: "accent" }}
+      _hover={{
+        bg: "accent",
+        color: "white",
+        transform: "translateY(-1px)"
+      }}
+      _active={{
+        transform: "translateY(0) scale(0.97)"
+      }}
+      transition="all 0.2s ease"
     >
-      <HStack spacing={2}>
-        <Text>{label}</Text>
-      </HStack>
+      <Text>{label}</Text>
     </Button>
   );
 }

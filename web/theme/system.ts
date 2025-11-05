@@ -1,42 +1,46 @@
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
 
 const config = defineConfig({
-  colorMode: {
-    initialColorMode: "dark",
-    useSystemColorMode: false,
-  },
   theme: {
     tokens: {
       colors: {
-        pageDark: { value: "#05070a" },
-        pageLight: { value: "#f5f7ff" },
-        surfaceDark: { value: "rgba(10, 16, 24, 0.78)" },
-        surfaceLight: { value: "rgba(255, 255, 255, 0.85)" },
-        borderDark: { value: "rgba(81, 226, 245, 0.32)" },
-        borderLight: { value: "rgba(82, 94, 120, 0.22)" },
-        accent: { value: "#51e2f5" },
-        accentSecondaryDark: { value: "#ffe81f" },
-        accentSecondaryLight: { value: "#ffc93c" },
-        textDark: { value: "#f8fbff" },
-        textLight: { value: "#121826" },
-        warning: { value: "#f59e0b" },
-        error: { value: "#f87171" },
+        // Apple-inspired light theme
+        pageDark: { value: "#000000" },
+        pageLight: { value: "#ffffff" },
+        surfaceDark: { value: "rgba(28, 28, 30, 0.85)" },
+        surfaceLight: { value: "rgba(255, 255, 255, 0.72)" },
+        borderDark: { value: "rgba(255, 255, 255, 0.1)" },
+        borderLight: { value: "rgba(0, 0, 0, 0.04)" },
+        accent: { value: "#007AFF" },
+        accentHover: { value: "#0051D5" },
+        accentSecondaryDark: { value: "#5E5CE6" },
+        accentSecondaryLight: { value: "#007AFF" },
+        textDark: { value: "#ffffff" },
+        textLight: { value: "#1d1d1f" },
+        textSecondaryDark: { value: "rgba(235, 235, 245, 0.6)" },
+        textSecondaryLight: { value: "rgba(60, 60, 67, 0.6)" },
+        warning: { value: "#FF9500" },
+        error: { value: "#FF3B30" },
+        success: { value: "#34C759" },
       },
       fonts: {
-        heading: { value: "var(--font-heading, 'Pathway Gothic One', sans-serif)" },
-        body: { value: "var(--font-body, 'Inter', sans-serif)" },
+        heading: { value: "var(--font-heading, -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif)" },
+        body: { value: "var(--font-body, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif)" },
       },
       radii: {
-        holotable: { value: "24px" },
+        apple: { value: "18px" },
+        appleLarge: { value: "24px" },
         pill: { value: "999px" },
       },
       shadows: {
-        holotable: {
-          value:
-            "0 0 24px rgba(81, 226, 245, 0.25), 0 0 120px rgba(255, 232, 31, 0.12)",
+        apple: {
+          value: "0 2px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04)",
         },
-        saber: {
-          value: "0 0 16px rgba(255, 232, 31, 0.55), 0 0 36px rgba(81, 226, 245, 0.45)",
+        appleLarge: {
+          value: "0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08)",
+        },
+        appleHover: {
+          value: "0 12px 48px rgba(0, 0, 0, 0.15), 0 4px 16px rgba(0, 0, 0, 0.1)",
         },
       },
     },
@@ -50,6 +54,7 @@ const config = defineConfig({
           value: { _light: "{colors.borderLight}", _dark: "{colors.borderDark}" },
         },
         accent: { value: { _light: "{colors.accent}", _dark: "{colors.accent}" } },
+        accentHover: { value: { _light: "{colors.accentHover}", _dark: "{colors.accentHover}" } },
         accentSecondary: {
           value: {
             _light: "{colors.accentSecondaryLight}",
@@ -57,9 +62,12 @@ const config = defineConfig({
           },
         },
         heading: {
-          value: { _light: "{colors.textLight}", _dark: "{colors.accentSecondaryDark}" },
+          value: { _light: "{colors.textLight}", _dark: "{colors.textDark}" },
         },
         body: { value: { _light: "{colors.textLight}", _dark: "{colors.textDark}" } },
+        bodySecondary: {
+          value: { _light: "{colors.textSecondaryLight}", _dark: "{colors.textSecondaryDark}" }
+        },
         alert: { value: { _light: "{colors.error}", _dark: "{colors.error}" } },
       },
     },

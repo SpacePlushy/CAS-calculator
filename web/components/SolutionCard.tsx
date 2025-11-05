@@ -14,23 +14,30 @@ type SolutionCardProps = {
   errorMessage?: string | null;
 };
 
-const crawlIn = keyframes`
-  0% { opacity: 0; transform: translateY(24px) scale(0.98); }
-  60% { opacity: 0.92; transform: translateY(-4px) scale(1.02); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+const fadeIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 `;
 
 export function SolutionCard({ isLoading, result, errorMessage }: SolutionCardProps) {
   const hasResult = Boolean(result);
   const { mode } = useThemeMode();
-  const infoText = mode === "light" ? "rgba(27, 35, 49, 0.7)" : "rgba(226, 232, 240, 0.8)";
-  const errorBg = mode === "light" ? "rgba(248, 113, 113, 0.18)" : "rgba(248, 113, 113, 0.12)";
-  const rootBg = mode === "light" ? "rgba(240, 246, 255, 0.95)" : "rgba(8, 30, 48, 0.6)";
-  const rootShadow = mode === "light" ? "0 0 12px rgba(81, 226, 245, 0.18)" : "0 0 12px rgba(81, 226, 245, 0.12)";
-  const textColor = mode === "light" ? "#1b2331" : "#f8fbff";
-  const headingColor = mode === "light" ? "#1b2331" : "accent";
-  const surfaceBg = mode === "light" ? "rgba(255, 255, 255, 0.9)" : "rgba(10, 16, 24, 0.72)";
-  const surfaceBorder = mode === "light" ? "rgba(120, 140, 180, 0.2)" : "rgba(81, 226, 245, 0.35)";
+
+  const errorBg = mode === "light"
+    ? "rgba(255, 59, 48, 0.08)"
+    : "rgba(255, 69, 58, 0.12)";
+  const rootBg = mode === "light"
+    ? "rgba(242, 242, 247, 0.8)"
+    : "rgba(44, 44, 46, 0.8)";
+  const sectionBg = mode === "light"
+    ? "rgba(255, 255, 255, 0.5)"
+    : "rgba(28, 28, 30, 0.6)";
 
   const rootViews = useMemo(() => {
     if (!result) {
@@ -53,160 +60,196 @@ export function SolutionCard({ isLoading, result, errorMessage }: SolutionCardPr
       aria-busy={isLoading}
       role="status"
       w="full"
-      bg={surfaceBg}
-      borderWidth="1px"
-      borderColor={surfaceBorder}
-      borderRadius="holotable"
-      boxShadow="holotable"
-      px={{ base: 6, md: 8 }}
-      py={{ base: 8, md: 10 }}
-      color={textColor}
+      borderRadius="apple"
     >
-      <Stack spacing={6}>
-        <Stack spacing={2}>
-          <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.4em" color="accent" opacity={0.7}>
-            Results channel
+      {!hasResult && !isLoading && !errorMessage ? (
+        <Box
+          bg={sectionBg}
+          borderRadius="apple"
+          px={{ base: 6, md: 8 }}
+          py={{ base: 8, md: 10 }}
+          textAlign="center"
+        >
+          <Text fontSize="md" color="bodySecondary" fontWeight="500">
+            Enter an equation above to see its solution, degree, and roots.
           </Text>
-          <Heading
-            as="h2"
-            size="xl"
-            color={headingColor}
-            textShadow="0 0 12px rgba(81, 226, 245, 0.65)"
-            animation={`${crawlIn} 1.6s ease-out`}
-          >
-            {isLoading ? "Decrypting solution" : hasResult ? "Solution manifest" : "Awaiting signal"}
-          </Heading>
-        </Stack>
+        </Box>
+      ) : null}
 
-        {!hasResult && !isLoading && !errorMessage ? (
-          <Text fontSize="sm" maxW="2xl" color={infoText}>
-            Input an equation above to see its coefficients, degree, and roots illuminated on the holotable.
-          </Text>
-        ) : null}
+      {errorMessage ? (
+        <Box
+          bg={errorBg}
+          borderRadius="apple"
+          px={6}
+          py={4}
+          color="alert"
+          animation={`${fadeIn} 0.3s ease-out`}
+        >
+          <VStack align="start" gap={1}>
+            <Text fontWeight="600" fontSize="sm">
+              Error
+            </Text>
+            <Text fontWeight="500">{errorMessage}</Text>
+          </VStack>
+        </Box>
+      ) : null}
 
-        {errorMessage ? (
-          <Box
-            borderWidth="1px"
-            borderColor="alert"
-            bg={errorBg}
-            borderRadius="xl"
-            px={4}
-            py={3}
-            color="alert"
-          >
-            <VStack align="start" spacing={1}>
-              <Text textTransform="uppercase" letterSpacing="0.2em" fontSize="xs">
-                Error
-              </Text>
-              <Text>{errorMessage}</Text>
-            </VStack>
-          </Box>
-        ) : null}
-
-        {isLoading ? (
-          <Flex align="center" gap={3} fontSize="sm" opacity={0.8}>
-            <Spinner size="sm" color="accent" />
-            Calibrating sensors…
+      {isLoading ? (
+        <Box
+          bg={sectionBg}
+          borderRadius="apple"
+          px={{ base: 6, md: 8 }}
+          py={{ base: 8, md: 10 }}
+        >
+          <Flex align="center" justify="center" gap={3} fontSize="md" color="bodySecondary">
+            <Spinner size="md" color="accent" borderWidth="3px" />
+            <Text fontWeight="500">Solving equation...</Text>
           </Flex>
-        ) : null}
+        </Box>
+      ) : null}
 
-        {hasResult && !errorMessage ? (
-          <Stack spacing={6} fontSize="sm">
-            <Stack spacing={2}>
-              <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.2em" opacity={0.7}>
+      {hasResult && !errorMessage && result ? (
+        <Stack gap={5} animation={`${fadeIn} 0.4s ease-out`}>
+          <Stack
+            gap={4}
+            bg={sectionBg}
+            borderRadius="apple"
+            px={{ base: 6, md: 8 }}
+            py={{ base: 6, md: 8 }}
+          >
+            <Stack gap={2}>
+              <Text fontSize="sm" fontWeight="600" color="bodySecondary">
                 Expression
               </Text>
-              <Text fontSize="lg" fontWeight="semibold" data-testid="result-expression">
+              <Text fontSize="2xl" fontWeight="600" color="body" data-testid="result-expression">
                 {result.expression}
               </Text>
             </Stack>
 
-            <Stack spacing={2}>
-              <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.2em" opacity={0.7}>
-                Degree
-              </Text>
-              <Text fontSize="3xl" fontWeight="bold" color="accentSecondary" textShadow="0 0 14px rgba(255, 232, 31, 0.35)">
-                {result.degree < 0 ? "Identity" : result.degree}
-              </Text>
-            </Stack>
-
-            {coefficientSummary ? (
-              <Stack spacing={2}>
-                <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.2em" opacity={0.7}>
-                  Coefficients
+            <Flex gap={8} wrap="wrap">
+              <Stack gap={2}>
+                <Text fontSize="sm" fontWeight="600" color="bodySecondary">
+                  Degree
                 </Text>
-                <Text>{coefficientSummary}</Text>
+                <Text fontSize="4xl" fontWeight="700" color="accent">
+                  {result.degree < 0 ? "Identity" : result.degree}
+                </Text>
               </Stack>
-            ) : null}
 
-            <Stack spacing={3}>
-              <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.2em" opacity={0.7}>
-                Roots
-              </Text>
-              {rootViews.length === 0 ? (
-                <Text opacity={0.8}>No finite roots detected.</Text>
-              ) : (
-                <VStack align="stretch" spacing={2} data-testid="result-roots">
-                  {rootViews.map((root, index) => (
-                    <Box
-                      key={`${root.exact}-${index}`}
-                      borderWidth="1px"
-                      borderColor="surfaceBorder"
-                      bg={rootBg}
-                      borderRadius="xl"
-                      px={4}
-                      py={3}
-                      boxShadow={rootShadow}
-                    >
-                      <Flex justify="space-between" align="baseline" gap={3} wrap="wrap">
-                        <Text fontSize="lg" fontWeight="semibold">
-                          {root.exact}
-                        </Text>
-                        {root.approx ? (
-                          <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.16em" opacity={0.75}>
-                            ≈ {root.approx}
-                          </Text>
-                        ) : null}
-                      </Flex>
-                    </Box>
-                  ))}
-                </VStack>
-              )}
-            </Stack>
-
-            {result.steps?.length ? (
-              <Stack spacing={2}>
-                <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.2em" opacity={0.7}>
-                  Steps
-                </Text>
-                <Stack spacing={1}>
-                  {result.steps.map((step, index) => (
-                    <Flex key={`${step}-${index}`} gap={2} align="start">
-                      <Text color="accent" opacity={0.8}>
-                        [{index + 1}]
-                      </Text>
-                      <Text flex="1">{step}</Text>
-                    </Flex>
-                  ))}
+              {coefficientSummary ? (
+                <Stack gap={2} flex="1">
+                  <Text fontSize="sm" fontWeight="600" color="bodySecondary">
+                    Coefficients
+                  </Text>
+                  <Text fontSize="lg" fontWeight="600" color="body">
+                    {coefficientSummary}
+                  </Text>
                 </Stack>
-              </Stack>
-            ) : null}
+              ) : null}
+            </Flex>
+          </Stack>
 
-            {result.warnings?.length ? (
-              <Stack spacing={2}>
-                <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.2em" color="warning">
+          <Stack gap={3}>
+            <Text fontSize="lg" fontWeight="600" color="body">
+              Solutions
+            </Text>
+            {rootViews.length === 0 ? (
+              <Box
+                bg={sectionBg}
+                borderRadius="apple"
+                px={{ base: 6, md: 8 }}
+                py={{ base: 6, md: 8 }}
+              >
+                <Text color="bodySecondary" fontWeight="500">
+                  No finite roots found.
+                </Text>
+              </Box>
+            ) : (
+              <VStack align="stretch" gap={3} data-testid="result-roots">
+                {rootViews.map((root, index) => (
+                  <Box
+                    key={`${root.exact}-${index}`}
+                    bg={rootBg}
+                    borderRadius="apple"
+                    px={6}
+                    py={4}
+                    boxShadow="apple"
+                    transition="all 0.2s ease"
+                    _hover={{
+                      transform: "translateY(-2px)",
+                      boxShadow: "appleHover"
+                    }}
+                  >
+                    <Flex justify="space-between" align="center" gap={4} wrap="wrap">
+                      <Text fontSize="2xl" fontWeight="600" color="body">
+                        x = {root.exact}
+                      </Text>
+                      {root.approx ? (
+                        <Text fontSize="md" fontWeight="500" color="bodySecondary">
+                          ≈ {root.approx}
+                        </Text>
+                      ) : null}
+                    </Flex>
+                  </Box>
+                ))}
+              </VStack>
+            )}
+          </Stack>
+
+          {result.steps?.length ? (
+            <Stack
+              gap={3}
+              bg={sectionBg}
+              borderRadius="apple"
+              px={{ base: 6, md: 8 }}
+              py={{ base: 6, md: 8 }}
+            >
+              <Text fontSize="lg" fontWeight="600" color="body">
+                Steps
+              </Text>
+              <Stack gap={2}>
+                {result.steps.map((step, index) => (
+                  <Flex key={`${step}-${index}`} gap={3} align="start">
+                    <Text
+                      color="accent"
+                      fontWeight="600"
+                      fontSize="sm"
+                      minW="6"
+                    >
+                      {index + 1}.
+                    </Text>
+                    <Text flex="1" color="body" fontWeight="500">
+                      {step}
+                    </Text>
+                  </Flex>
+                ))}
+              </Stack>
+            </Stack>
+          ) : null}
+
+          {result.warnings?.length ? (
+            <Box
+              bg="rgba(255, 149, 0, 0.08)"
+              borderRadius="apple"
+              px={6}
+              py={4}
+            >
+              <Stack gap={2}>
+                <Text fontSize="sm" fontWeight="600" color="warning">
                   Warnings
                 </Text>
-                <VStack align="start" spacing={1} color="warning">
+                <VStack align="start" gap={1} color="warning">
                   {result.warnings.map((warning) => (
-                    <Text key={warning}>• {warning}</Text>
+                    <Text key={warning} fontWeight="500">
+                      • {warning}
+                    </Text>
                   ))}
                 </VStack>
               </Stack>
-            ) : null}
-          </Stack>
-        ) : null}
-      </Stack>
+            </Box>
+          ) : null}
+        </Stack>
+      ) : null}
     </Box>
   );
 }
